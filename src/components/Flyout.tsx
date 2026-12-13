@@ -61,7 +61,7 @@ export default function Flyout({ usage, now, onRefresh }: { usage: ProviderUsage
     <div className="flyout-card glass">
       <div className="flyout-head">
         <span className="brand">
-          <Logo size={24} />
+          <Logo size={26} />
           <b>ORBX</b>
         </span>
         <button className="pill-btn" onClick={refresh} disabled={pending}>Refresh</button>
