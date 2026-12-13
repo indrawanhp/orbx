@@ -3,5 +3,5 @@
   "identifier": "default",
   "description": "ORBX windows",
   "windows": ["widget", "flyout"],
-  "permissions": ["core:default"]
+  "permissions": ["core:default", "notification:default"]
 }

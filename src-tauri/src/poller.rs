@@ -6,6 +6,9 @@ use std::time::Duration;
 
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, State};
+use tauri_plugin_notification::NotificationExt;
+
+use crate::alerts::{crossings, AlertState};
 
 use crate::providers::{Provider, ProviderError, Snapshot, UsageTier};
 
@@ -75,11 +78,12 @@ pub struct Store {
     providers: Vec<Arc<dyn Provider>>,
     usage: Mutex<HashMap<String, ProviderUsage>>,
     rate_limits: Mutex<HashMap<String, u32>>,
+    alerts: Mutex<AlertState>,
 }
 
 impl Store {
     pub fn new(providers: Vec<Arc<dyn Provider>>) -> Self {
-        Self { providers, usage: Mutex::default(), rate_limits: Mutex::default() }
+        Self { providers, usage: Mutex::default(), rate_limits: Mutex::default(), alerts: Mutex::default() }
     }
 }
 
@@ -96,6 +100,11 @@ async fn refresh(app: &AppHandle, store: &Store, p: &dyn Provider) -> (ProviderU
     let usage = merge(id, prev.as_ref(), result, &chrono::Utc::now().to_rfc3339());
     store.usage.lock().unwrap().insert(id.into(), usage.clone());
     let _ = app.emit("usage-update", &usage);
+    let fired = crossings(&mut store.alerts.lock().unwrap(), &usage);
+    for a in fired {
+        let body = if a.level >= 95 { "Almost out - the limit is close." } else { "You've passed 80% of this window." };
+        let _ = app.notification().builder().title(format!("{} usage at {}%", a.tier_label, a.percent.round())).body(body).show();
+    }
     (usage, err)
 }
 

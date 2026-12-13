@@ -1,3 +1,4 @@
+mod alerts;
 mod poller;
 mod providers;
 mod taskbar;
@@ -37,6 +38,7 @@ fn toggle_flyout(app: tauri::AppHandle) -> Result<(), String> {
 pub fn run() {
     let store = Arc::new(poller::Store::new(vec![Arc::new(providers::claude::ClaudeProvider::new())]));
     tauri::Builder::default()
+        .plugin(tauri_plugin_notification::init())
         .manage(store.clone())
         .invoke_handler(tauri::generate_handler![poller::get_usage, poller::refresh_usage, toggle_flyout])
         .on_window_event(|window, event| {
