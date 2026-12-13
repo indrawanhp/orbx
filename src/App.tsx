@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Flyout from "./components/Flyout";
 import Widget from "./components/Widget";
 import { refreshUsage } from "./lib/ipc";
@@ -18,8 +18,26 @@ function FlyoutView() {
     return () => clearInterval(id);
   }, []);
   const claude = usage.find((u) => u.provider === "claude");
-  if (!claude) return <div style={{ padding: 14 }}>Loading usage…</div>;
-  return <Flyout usage={claude} now={now} onRefresh={async () => void (await refreshUsage("claude"))} />;
+  const root = useRef<HTMLDivElement>(null);
+  // Tell the shell how tall the card is so the window hugs it instead of leaving a gap.
+  useEffect(() => {
+    const el = root.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const report = () => void invoke("fit_flyout", { height: el.offsetHeight }).catch(() => {});
+    const ro = new ResizeObserver(report);
+    ro.observe(el);
+    report();
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div ref={root} className="flyout-root">
+      {claude ? (
+        <Flyout usage={claude} now={now} onRefresh={async () => void (await refreshUsage("claude"))} />
+      ) : (
+        <div className="flyout-card glass">Loading usage…</div>
+      )}
+    </div>
+  );
 }
 
 export default function App() {

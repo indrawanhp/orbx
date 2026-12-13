@@ -4,7 +4,11 @@ import { formatClock, formatResetIn, formatWeekdayShort } from "../lib/format";
 import { aheadOfPace, alertLevel, projection } from "../lib/usage";
 import type { ProviderUsage, UsageTier } from "../types/usage";
 
-const COLORS = { ok: "#22C55E", warn: "#F59E0B", critical: "#EF4444" };
+const FILL = {
+  ok: ["linear-gradient(90deg,#FF9A6B,#FF7A45)", "rgba(255,122,69,.65)"],
+  warn: ["linear-gradient(90deg,#FFD25E,#FFB020)", "rgba(255,176,32,.65)"],
+  critical: ["linear-gradient(90deg,#FF8A8A,#FF4D4D)", "rgba(255,77,77,.7)"],
+} as const;
 
 function resetText(t: UsageTier, now: number): string | null {
   if (!t.resetsAt) return null;
@@ -17,19 +21,20 @@ function resetText(t: UsageTier, now: number): string | null {
 function Row({ t, now }: { t: UsageTier; now: number }) {
   const p = projection(t, now);
   const reset = resetText(t, now);
+  const [bg, glow] = FILL[alertLevel(t.percent)];
   return (
-    <div style={{ marginBottom: 10 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}>
+    <div className="tier">
+      <div className="tier-top">
         <span>{t.label}</span>
-        <span>{`${Math.round(t.percent)}%`}</span>
+        <b>{`${Math.round(t.percent)}%`}</b>
       </div>
-      <div style={{ height: 6, borderRadius: 3, background: "rgba(255,255,255,0.15)" }}>
-        <div style={{ width: `${Math.min(100, t.percent)}%`, height: "100%", borderRadius: 3, background: COLORS[alertLevel(t.percent)] }} />
+      <div className="track">
+        <div className="fill" style={{ width: `${Math.min(100, t.percent)}%`, background: bg, ["--glow" as string]: glow }} />
       </div>
-      <div style={{ fontSize: 11, opacity: 0.75, display: "flex", gap: 8 }}>
+      <div className="tier-note">
         {reset && <span>{reset}</span>}
-        {aheadOfPace(t, now) && <span style={{ color: "#F59E0B" }}>ahead of pace</span>}
-        {p?.outAt && <span style={{ color: "#EF4444" }}>{`Runs out ~${formatClock(p.outAt)} before reset`}</span>}
+        {aheadOfPace(t, now) && <span className="warn">ahead of pace</span>}
+        {p?.outAt && <span className="crit">{`Runs out ~${formatClock(p.outAt)} before reset`}</span>}
       </div>
     </div>
   );
@@ -52,13 +57,16 @@ export default function Flyout({ usage, now, onRefresh }: { usage: ProviderUsage
   };
   const ct = chartTier(usage.tiers);
   return (
-    <div style={{ padding: 14, borderRadius: 14, background: "rgba(20,24,40,0.94)", color: "#fff", width: 320 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 10 }}>
-        <strong>Claude{usage.plan ? ` · ${usage.plan}` : ""}</strong>
-        <button onClick={refresh} disabled={pending}>Refresh</button>
+    <div className="flyout-card glass">
+      <div className="flyout-head">
+        <span>
+          Claude{usage.plan && <small>{` · ${usage.plan}`}</small>}
+        </span>
+        <button className="pill-btn" onClick={refresh} disabled={pending}>Refresh</button>
       </div>
-      {usage.message && <div style={{ fontSize: 11, color: "#F59E0B", marginBottom: 8 }}>{usage.message}</div>}
+      {usage.message && <div className="flyout-msg">{usage.message}</div>}
       {usage.tiers.map((t) => <Row key={t.id} t={t} now={now} />)}
+      {ct && <div className="chart-cap">{`${ct.label} pace`}</div>}
       {ct && <BurnChart tier={ct} now={now} />}
     </div>
   );

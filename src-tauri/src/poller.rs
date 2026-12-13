@@ -100,6 +100,11 @@ async fn refresh(app: &AppHandle, store: &Store, p: &dyn Provider) -> (ProviderU
     let usage = merge(id, prev.as_ref(), result, &chrono::Utc::now().to_rfc3339());
     store.usage.lock().unwrap().insert(id.into(), usage.clone());
     let _ = app.emit("usage-update", &usage);
+    let all: Vec<ProviderUsage> = {
+        let map = store.usage.lock().unwrap();
+        store.providers.iter().filter_map(|p| map.get(p.id()).cloned()).collect()
+    };
+    crate::tray::update(app, &all);
     let fired = crossings(&mut store.alerts.lock().unwrap(), &usage);
     for a in fired {
         let body = if a.level >= 95 { "Almost out - the limit is close." } else { "You've passed 80% of this window." };

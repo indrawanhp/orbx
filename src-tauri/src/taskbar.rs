@@ -1,6 +1,8 @@
 //! Docks the widget onto the native Windows taskbar, next to the notification area.
 //! The taskbar itself is untouched: no appbar is registered and no space is reserved.
 
+use std::sync::atomic::{AtomicBool, Ordering};
+
 use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize};
 
 const GAP: i32 = 8;
@@ -127,18 +129,66 @@ fn dock_once(app: &AppHandle, last: Option<Key>) -> Option<Key> {
         let _ = widget.set_position(PhysicalPosition::new(r.left, r.top));
         let _ = widget.show();
     }
-    // The taskbar raises itself when clicked; keep the widget above it.
-    let _ = widget.set_always_on_top(true);
     Some(key)
 }
 
-/// Dock now, then re-check every 2 s (display/DPI change, taskbar moved, auto-hide, Explorer restart).
+/// The Windows 11 taskbar raises itself above other topmost windows whenever it is clicked, which
+/// would bury the widget. `set_always_on_top(true)` is a no-op for a window that is already topmost,
+/// so re-assert the z-order explicitly (without activating or moving anything).
+#[cfg(windows)]
+fn raise(app: &AppHandle) {
+    use windows::Win32::UI::WindowsAndMessaging::{SetWindowPos, HWND_TOPMOST, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE};
+    if let Some(w) = app.get_webview_window("widget") {
+        if w.is_visible().unwrap_or(false) {
+            if let Ok(hwnd) = w.hwnd() {
+                unsafe {
+                    let _ = SetWindowPos(windows::Win32::Foundation::HWND(hwnd.0 as _), Some(HWND_TOPMOST), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+                }
+            }
+        }
+    }
+}
+
+#[cfg(not(windows))]
+fn raise(_app: &AppHandle) {}
+
+/// The docked widget is opt-in: Windows 11 puts the taskbar above ordinary windows once it is clicked,
+/// so the tray icon is the always-visible surface and this widget is a bonus.
+static ENABLED: AtomicBool = AtomicBool::new(false);
+
+pub fn widget_enabled() -> bool {
+    ENABLED.load(Ordering::Relaxed)
+}
+
+/// Flip the docked widget on or off; returns the new state.
+pub fn toggle_widget() -> bool {
+    !ENABLED.fetch_xor(true, Ordering::Relaxed)
+}
+
+/// Re-raise every 250 ms; re-check placement every 2 s (display/DPI change, taskbar moved, auto-hide,
+/// Explorer restart). Idle while the widget is disabled.
 pub fn start(app: AppHandle) {
     std::thread::spawn(move || {
-        let mut last = None;
+        let (mut last, mut tick, mut was_on) = (None, 0u32, false);
         loop {
-            last = dock_once(&app, last);
-            std::thread::sleep(std::time::Duration::from_secs(2));
+            let on = widget_enabled();
+            if on != was_on {
+                was_on = on;
+                last = None;
+                if !on {
+                    if let Some(w) = app.get_webview_window("widget") {
+                        let _ = w.hide();
+                    }
+                }
+            }
+            if on {
+                if tick % 8 == 0 {
+                    last = dock_once(&app, last);
+                }
+                raise(&app);
+            }
+            tick = tick.wrapping_add(1);
+            std::thread::sleep(std::time::Duration::from_millis(250));
         }
     });
 }
