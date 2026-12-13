@@ -2,7 +2,7 @@ import { alertLevel, worstTier } from "../lib/usage";
 import { ProviderIcon } from "./brand";
 import type { ProviderId, ProviderUsage } from "../types/usage";
 
-const VALUE_ACCENT: Record<string, string> = { claude: "#FF9F7A", codex: "#E5E7EB", kiro: "#B79CFF" };
+const VALUE_ACCENT: Record<string, string> = { claude: "#E8896A", codex: "#34D399", kiro: "#A78BFA" };
 const LEVEL_COLOR = { warn: "#FFD25E", critical: "#EF4444" } as const;
 
 function Chip({ u }: { u: ProviderUsage }) {
@@ -19,7 +19,7 @@ function Chip({ u }: { u: ProviderUsage }) {
       <ProviderIcon provider={u.provider as ProviderId} />
       <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", lineHeight: 1.1 }}>
         <span style={{ fontSize: 17, fontWeight: 600, color }}>{value}</span>
-        <span style={{ fontSize: 11, color: "rgba(255,255,255,.62)" }}>{label}</span>
+        <span style={{ fontSize: 11, color: "#8A8AA0" }}>{label}</span>
       </span>
     </span>
   );
@@ -27,7 +27,7 @@ function Chip({ u }: { u: ProviderUsage }) {
 
 export default function Widget({ usage, onOpen }: { usage: ProviderUsage[]; onOpen: () => void }) {
   return (
-    <button className="widget glass" onClick={onOpen}>
+    <button className="widget panel" onClick={onOpen}>
       {usage.length === 0 ? <span style={{ fontSize: 12 }}>ORBX</span> : usage.map((u) => <Chip key={u.provider} u={u} />)}
     </button>
   );

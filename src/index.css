@@ -1,60 +1,47 @@
 :root {
-  --bg: #0B0B14;
-  --panel: rgba(14, 12, 28, .68);
-  --violet: #8B5CF6;
-  --orange: #E8803F;
-  --silver: #E5E7EB;
-  --brand-gradient: linear-gradient(135deg, #FFB27A 0%, #E8803F 30%, #8B5CF6 75%, #6D3FE0 100%);
+  --bg: #0C0C12;
+  --panel: #12121A;
+  --line: #2B2B38;
+  --ink: #F4F4F8;
+  --muted: #8A8AA0;
+  --accent: #D97757;
+  --mono: "JetBrains Mono", "Cascadia Mono", "Cascadia Code", Consolas, monospace;
 }
 html, body, #root { margin: 0; height: 100%; background: transparent; overflow: hidden; }
-body { font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: #fff; user-select: none; -webkit-font-smoothing: antialiased; }
+body { font-family: var(--mono); color: var(--ink); user-select: none; -webkit-font-smoothing: antialiased; font-size: 12px; }
 button { font-family: inherit; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* Liquid glass: dark tint for legibility on any wallpaper + bright rim, inner glow and a specular sheen. */
-.glass {
-  position: relative;
-  background:
-    linear-gradient(135deg, rgba(255,255,255,.26) 0%, rgba(255,255,255,.06) 42%, rgba(255,255,255,.04) 62%, rgba(255,255,255,.16) 100%),
-    var(--panel);
-  border: 1px solid rgba(255,255,255,.30);
-  box-shadow:
-    inset 0 1.5px 0 rgba(255,255,255,.55),
-    inset 0 -1px 0 rgba(255,255,255,.10),
-    inset 0 0 22px rgba(255,255,255,.07),
-    0 12px 34px rgba(28, 12, 80, .45);
-  backdrop-filter: blur(28px) saturate(180%);
-  overflow: hidden;
-}
-.glass::before {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(120% 70% at 18% -10%, rgba(255,255,255,.34), rgba(255,255,255,0) 55%);
-}
-.glass > * { position: relative; }
+/* Flat pixel panel: near-black fill, 1px line, a hard offset shadow instead of blur. */
+.panel { background: var(--panel); border: 1px solid var(--line); box-shadow: 4px 4px 0 rgba(0,0,0,.55); }
 
-.widget { width: 100%; height: 100%; border-radius: 16px; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 0 10px; color: #fff; cursor: pointer; box-shadow: inset 0 1.5px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(255,255,255,.10), inset 0 0 18px rgba(255,255,255,.07); }
-.widget:active { filter: brightness(1.15); }
+.widget { width: 100%; height: 100%; box-sizing: border-box; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 0 10px; color: var(--ink); cursor: pointer; }
+.widget:hover { border-color: #44445A; }
+.widget:active { transform: translate(1px, 1px); }
 
-.app-icon { flex: none; filter: drop-shadow(0 2px 4px rgba(0,0,0,.35)); }
+.app-icon { flex: none; image-rendering: auto; }
 
-.flyout-root { padding: 10px; }
-.flyout-card { box-sizing: border-box; border-radius: 26px; padding: 16px 18px 14px; width: 320px; }
-.chart-cap { margin-top: 4px; font-size: 11px; opacity: .6; }
+.flyout-root { padding: 8px 12px 12px 8px; }
+.flyout-card { box-sizing: border-box; border-radius: 12px; padding: 16px 18px 14px; width: 320px; }
+.flyout-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; letter-spacing: .18em; }
+.brand b { font-weight: 800; }
+.prov { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; font-size: 13px; font-weight: 700; }
+.prov small { font-weight: 400; color: var(--muted); margin-left: -4px; text-transform: capitalize; }
+.pill-btn { border: 1px solid var(--line); background: transparent; color: var(--ink); font-size: 11px; padding: 4px 10px; border-radius: 6px; cursor: pointer; }
+.pill-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.pill-btn:active:not(:disabled) { transform: translate(1px, 1px); }
+.pill-btn:disabled { opacity: .45; cursor: default; }
+
+.tier { margin-bottom: 16px; }
+.tier-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; color: var(--muted); }
+.tier-top b { font-size: 20px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+/* Pixel progress: 6px blocks with 2px gaps (mask), so the bar reads as discrete cells. */
+.track { height: 10px; margin: 6px 0; background: #262633; -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px); mask-image: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px); }
+.fill { height: 100%; }
+.tier-note { display: flex; gap: 8px; flex-wrap: wrap; font-size: 11px; color: var(--muted); }
+.tier-note .warn { color: #F5B83D; }
+.tier-note .crit { color: #EF5B5B; }
+.flyout-msg { font-size: 11px; color: #F5B83D; margin-bottom: 10px; }
+.chart-cap { margin-top: 2px; font-size: 11px; color: var(--muted); }
 .chart { width: 100%; height: 44px; display: block; margin-top: 4px; }
-.flyout-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-.brand { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; letter-spacing: .22em; }
-.brand b { font-weight: 700; }
-.prov { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 13px; font-weight: 600; }
-.prov small { font-weight: 500; opacity: .6; margin-left: -4px; text-transform: capitalize; }
-.pill-btn { border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.14); color: #fff; font-size: 12px; padding: 4px 12px; border-radius: 999px; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,.4); }
-.pill-btn:hover:not(:disabled) { background: rgba(255,255,255,.24); }
-.pill-btn:disabled { opacity: .5; cursor: default; }
-
-.tier { margin-bottom: 12px; }
-.tier-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; font-weight: 500; }
-.tier-top b { font-weight: 600; font-variant-numeric: tabular-nums; }
-.track { height: 8px; margin: 6px 0 5px; border-radius: 999px; background: rgba(255,255,255,.12); box-shadow: inset 0 1px 2px rgba(0,0,0,.35); overflow: hidden; }
-.fill { height: 100%; border-radius: 999px; box-shadow: 0 0 10px var(--glow), inset 0 1px 0 rgba(255,255,255,.5); }
-.tier-note { display: flex; gap: 8px; flex-wrap: wrap; font-size: 11px; opacity: .72; }
-.tier-note .warn { color: #FFC857; opacity: 1; }
-.tier-note .crit { color: #FF7A7A; opacity: 1; }
-.flyout-msg { font-size: 11px; color: #FFC857; margin-bottom: 8px; }

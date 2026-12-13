@@ -12,7 +12,7 @@ export default function BurnChart({ tier, now }: { tier: UsageTier; now: number 
   const endT = p.outAt ?? p.end;
   return (
     <svg data-testid="burn-chart" className="chart" preserveAspectRatio="none" viewBox={`0 0 ${W} ${H}`}>
-      <line x1={0} y1={H} x2={x(now)} y2={y(tier.percent)} stroke="#22C55E" strokeWidth={2} />
+      <line x1={0} y1={H} x2={x(now)} y2={y(tier.percent)} stroke="var(--accent, #10B981)" strokeWidth={2} />
       <line x1={x(now)} y1={y(tier.percent)} x2={x(endT)} y2={y(endPct)} stroke={p.outAt ? "#EF4444" : "#9CA3AF"} strokeWidth={1.5} strokeDasharray="4 3" />
     </svg>
   );

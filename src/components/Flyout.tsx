@@ -1,14 +1,14 @@
 import { useState } from "react";
 import BurnChart from "./BurnChart";
-import { Logo, ProviderIcon, providerName } from "./brand";
+import { ACCENT, Logo, ProviderIcon, providerName } from "./brand";
 import { formatClock, formatResetIn, formatWeekdayShort } from "../lib/format";
 import { aheadOfPace, alertLevel, projection } from "../lib/usage";
 import type { ProviderUsage, UsageTier } from "../types/usage";
 
 const FILL = {
-  ok: ["linear-gradient(90deg,#8B5CF6,#E8803F)", "rgba(166,110,200,.6)"],
-  warn: ["linear-gradient(90deg,#FFD25E,#FFB020)", "rgba(255,176,32,.65)"],
-  critical: ["linear-gradient(90deg,#FF8A8A,#FF4D4D)", "rgba(255,77,77,.7)"],
+  ok: "var(--accent)",
+  warn: "#F5B83D",
+  critical: "#EF5B5B",
 } as const;
 
 function resetText(t: UsageTier, now: number): string | null {
@@ -22,7 +22,7 @@ function resetText(t: UsageTier, now: number): string | null {
 function Row({ t, now }: { t: UsageTier; now: number }) {
   const p = projection(t, now);
   const reset = resetText(t, now);
-  const [bg, glow] = FILL[alertLevel(t.percent)];
+  const bg = FILL[alertLevel(t.percent)];
   return (
     <div className="tier">
       <div className="tier-top">
@@ -30,7 +30,7 @@ function Row({ t, now }: { t: UsageTier; now: number }) {
         <b>{`${Math.round(t.percent)}%`}</b>
       </div>
       <div className="track">
-        <div className="fill" style={{ width: `${Math.min(100, t.percent)}%`, background: bg, ["--glow" as string]: glow }} />
+        <div className="fill" style={{ width: `${Math.min(100, t.percent)}%`, background: bg }} />
       </div>
       <div className="tier-note">
         {reset && <span>{reset}</span>}
@@ -58,10 +58,10 @@ export default function Flyout({ usage, now, onRefresh }: { usage: ProviderUsage
   };
   const ct = chartTier(usage.tiers);
   return (
-    <div className="flyout-card glass">
+    <div className="flyout-card panel" style={{ ["--accent" as string]: ACCENT[usage.provider] }}>
       <div className="flyout-head">
         <span className="brand">
-          <Logo size={26} />
+          <Logo size={24} />
           <b>ORBX</b>
         </span>
         <button className="pill-btn" onClick={refresh} disabled={pending}>Refresh</button>

@@ -5,7 +5,7 @@ test.each(["claude", "codex", "kiro"] as const)("%s icon has an accessible name 
   render(<ProviderIcon provider={p} />);
   const icon = screen.getByRole("img", { name: new RegExp(p, "i") });
   expect(icon).toBeInTheDocument();
-  expect(icon.getAttribute("data-accent")).toBe({ claude: "#D97757", codex: "#E5E7EB", kiro: "#8B5CF6" }[p]);
+  expect(icon.getAttribute("data-accent")).toBe({ claude: "#D97757", codex: "#10B981", kiro: "#8B5CF6" }[p]);
 });
 
 test("logo mark is exposed as ORBX", () => {
