@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import Widget from "./Widget";
 import type { ProviderUsage } from "../types/usage";
 
-const claude = (over: Partial<ProviderUsage> = {}, percent = 42): ProviderUsage => ({
+const claude = (over: Partial<ProviderUsage> = {}, percent = 72): ProviderUsage => ({
   provider: "claude",
   status: "ok",
   plan: "max",
@@ -12,35 +12,37 @@ const claude = (over: Partial<ProviderUsage> = {}, percent = 42): ProviderUsage 
   ...over,
 });
 
-const ring = (text: string) => screen.getByText(text).closest("[data-level]") as HTMLElement;
+const chip = (text: string) => screen.getByText(text).closest("[data-level]") as HTMLElement;
 
-test("ok usage shows percent with ok level", () => {
+test("shows the percent as '72 %' with the tier label under it", () => {
   render(<Widget usage={[claude()]} onOpen={() => {}} />);
-  expect(ring("42%").dataset.level).toBe("ok");
+  expect(chip("72 %").dataset.level).toBe("ok");
+  expect(screen.getByText("Session")).toBeInTheDocument();
 });
 
 test("85% is warn and 96% is critical", () => {
   const { rerender } = render(<Widget usage={[claude({}, 85)]} onOpen={() => {}} />);
-  expect(ring("85%").dataset.level).toBe("warn");
+  expect(chip("85 %").dataset.level).toBe("warn");
   rerender(<Widget usage={[claude({}, 96)]} onOpen={() => {}} />);
-  expect(ring("96%").dataset.level).toBe("critical");
+  expect(chip("96 %").dataset.level).toBe("critical");
 });
 
-test("ring follows the worst tier", () => {
+test("shows the worst tier and its label", () => {
   const u = claude();
   u.tiers.push({ id: "weekly", label: "Weekly", percent: 88, resetsAt: null, windowSeconds: null });
   render(<Widget usage={[u]} onOpen={() => {}} />);
-  expect(ring("88%").dataset.level).toBe("warn");
+  expect(chip("88 %").dataset.level).toBe("warn");
+  expect(screen.getByText("Weekly")).toBeInTheDocument();
 });
 
 test("stale usage is dimmed and explains why in the tooltip", () => {
   render(<Widget usage={[claude({ status: "stale", message: "Couldn't refresh: down" })]} onOpen={() => {}} />);
-  const r = ring("42%");
-  expect(r.dataset.dim).toBe("true");
-  expect(r.closest("[title]")?.getAttribute("title")).toContain("Couldn't refresh: down");
+  const c = chip("72 %");
+  expect(c.dataset.dim).toBe("true");
+  expect(c.closest("[title]")?.getAttribute("title")).toContain("Couldn't refresh: down");
 });
 
-test("signed out shows a sign-in hint instead of a ring", () => {
+test("signed out shows a sign-in hint instead of a percent", () => {
   render(<Widget usage={[claude({ status: "signed_out", tiers: [], message: "Sign in to Claude Code" })]} onOpen={() => {}} />);
   expect(screen.getByText("Sign in")).toBeInTheDocument();
 });

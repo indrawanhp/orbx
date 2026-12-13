@@ -119,7 +119,7 @@ fn dock_once(app: &AppHandle, last: Option<Key>) -> Option<Key> {
     }
     if last != Some(key) {
         let vertical = edge.vertical();
-        let logical = if vertical { (40.0, 40.0) } else { (160.0, 40.0) };
+        let logical = if vertical { (40.0, 40.0) } else { (124.0, 44.0) };
         let w = ((logical.0 * scale).round() as i32).min(if vertical { tb.width() } else { i32::MAX });
         let h = ((logical.1 * scale).round() as i32).min(if vertical { i32::MAX } else { tb.height() });
         let r = widget_rect(tb, edge, tray, (w, h));
