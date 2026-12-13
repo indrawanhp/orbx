@@ -14,5 +14,5 @@ test("renders widget view for ?window=widget", () => {
 test("renders flyout view for ?window=flyout", () => {
   setSearch("?window=flyout");
   render(<App />);
-  expect(screen.getByText("ORBX flyout")).toBeInTheDocument();
+  expect(screen.getByText("Loading usage…")).toBeInTheDocument();
 });
