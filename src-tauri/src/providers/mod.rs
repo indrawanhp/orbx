@@ -21,7 +21,7 @@ pub struct Snapshot {
     pub plan: Option<String>,
 }
 
-#[derive(thiserror::Error, Debug, PartialEq)]
+#[derive(thiserror::Error, Debug, PartialEq, Clone)]
 pub enum ProviderError {
     #[error("not signed in")]
     SignedOut,

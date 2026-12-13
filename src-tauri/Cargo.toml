@@ -18,3 +18,4 @@ tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time"
 async-trait = "0.1"
 thiserror = "2"
 reqwest = { version = "0.12", default-features = false, features = ["json", "native-tls"] }
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
