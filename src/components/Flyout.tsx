@@ -1,11 +1,12 @@
 import { useState } from "react";
 import BurnChart from "./BurnChart";
+import { Logo, ProviderIcon, providerName } from "./brand";
 import { formatClock, formatResetIn, formatWeekdayShort } from "../lib/format";
 import { aheadOfPace, alertLevel, projection } from "../lib/usage";
 import type { ProviderUsage, UsageTier } from "../types/usage";
 
 const FILL = {
-  ok: ["linear-gradient(90deg,#FF9A6B,#FF7A45)", "rgba(255,122,69,.65)"],
+  ok: ["linear-gradient(90deg,#8B5CF6,#E8803F)", "rgba(166,110,200,.6)"],
   warn: ["linear-gradient(90deg,#FFD25E,#FFB020)", "rgba(255,176,32,.65)"],
   critical: ["linear-gradient(90deg,#FF8A8A,#FF4D4D)", "rgba(255,77,77,.7)"],
 } as const;
@@ -59,10 +60,16 @@ export default function Flyout({ usage, now, onRefresh }: { usage: ProviderUsage
   return (
     <div className="flyout-card glass">
       <div className="flyout-head">
-        <span>
-          Claude{usage.plan && <small>{` · ${usage.plan}`}</small>}
+        <span className="brand">
+          <Logo size={24} />
+          <b>ORBX</b>
         </span>
         <button className="pill-btn" onClick={refresh} disabled={pending}>Refresh</button>
+      </div>
+      <div className="prov">
+        <ProviderIcon provider={usage.provider} size={22} />
+        <span>{providerName(usage.provider)}</span>
+        {usage.plan && <small>{` · ${usage.plan}`}</small>}
       </div>
       {usage.message && <div className="flyout-msg">{usage.message}</div>}
       {usage.tiers.map((t) => <Row key={t.id} t={t} now={now} />)}

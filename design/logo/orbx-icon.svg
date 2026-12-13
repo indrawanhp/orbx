@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1D1838"/><stop offset="1" stop-color="#0C0A18"/></linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B5CF6" stop-opacity=".9"/><stop offset="1" stop-color="#8B5CF6" stop-opacity=".25"/></linearGradient>
+    <linearGradient id="o" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB27A"/><stop offset="1" stop-color="#E8803F"/></linearGradient>
+    <linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#9CA3BC"/></linearGradient>
+    <linearGradient id="p" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9B7BFF"/><stop offset="1" stop-color="#7240E8"/></linearGradient>
+    <radialGradient id="g" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect x="40" y="40" width="944" height="944" rx="224" fill="url(#bg)"/>
+  <rect x="44" y="44" width="936" height="936" rx="220" fill="none" stroke="url(#rim)" stroke-width="8"/>
+  <g transform="translate(512 512) scale(2.7) translate(-128 -128)">
+    <g fill="none" stroke-width="38" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M149.7 209.1 L68.6 187.4 L46.9 106.3" stroke="url(#p)"/>
+      <path d="M187.4 68.6 L209.1 149.7 L149.7 209.1" stroke="url(#s)"/>
+      <path d="M46.9 106.3 L106.3 46.9 L187.4 68.6" stroke="url(#o)"/>
+    </g>
+    <circle cx="128" cy="128" r="30" fill="url(#g)"/>
+    <path d="M128 98 Q132.5 123.5 158 128 Q132.5 132.5 128 158 Q123.5 132.5 98 128 Q123.5 123.5 128 98 Z" fill="#fff"/>
+  </g>
+</svg>

@@ -1,3 +1,11 @@
+:root {
+  --bg: #0B0B14;
+  --panel: rgba(14, 12, 28, .68);
+  --violet: #8B5CF6;
+  --orange: #E8803F;
+  --silver: #E5E7EB;
+  --brand-gradient: linear-gradient(135deg, #FFB27A 0%, #E8803F 30%, #8B5CF6 75%, #6D3FE0 100%);
+}
 html, body, #root { margin: 0; height: 100%; background: transparent; overflow: hidden; }
 body { font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: #fff; user-select: none; -webkit-font-smoothing: antialiased; }
 button { font-family: inherit; }
@@ -7,13 +15,13 @@ button { font-family: inherit; }
   position: relative;
   background:
     linear-gradient(135deg, rgba(255,255,255,.26) 0%, rgba(255,255,255,.06) 42%, rgba(255,255,255,.04) 62%, rgba(255,255,255,.16) 100%),
-    rgba(22, 24, 34, .62);
+    var(--panel);
   border: 1px solid rgba(255,255,255,.30);
   box-shadow:
     inset 0 1.5px 0 rgba(255,255,255,.55),
     inset 0 -1px 0 rgba(255,255,255,.10),
     inset 0 0 22px rgba(255,255,255,.07),
-    0 10px 30px rgba(0,0,0,.38);
+    0 12px 34px rgba(28, 12, 80, .45);
   backdrop-filter: blur(28px) saturate(180%);
   overflow: hidden;
 }
@@ -32,8 +40,11 @@ button { font-family: inherit; }
 .flyout-card { box-sizing: border-box; border-radius: 26px; padding: 16px 18px 14px; width: 320px; }
 .chart-cap { margin-top: 4px; font-size: 11px; opacity: .6; }
 .chart { width: 100%; height: 44px; display: block; margin-top: 4px; }
-.flyout-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; font-size: 15px; font-weight: 600; letter-spacing: .1px; }
-.flyout-head small { font-weight: 500; opacity: .6; margin-left: 6px; text-transform: capitalize; }
+.flyout-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.brand { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; letter-spacing: .22em; }
+.brand b { font-weight: 700; }
+.prov { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 13px; font-weight: 600; }
+.prov small { font-weight: 500; opacity: .6; margin-left: -4px; text-transform: capitalize; }
 .pill-btn { border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.14); color: #fff; font-size: 12px; padding: 4px 12px; border-radius: 999px; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,.4); }
 .pill-btn:hover:not(:disabled) { background: rgba(255,255,255,.24); }
 .pill-btn:disabled { opacity: .5; cursor: default; }
