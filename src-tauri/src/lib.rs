@@ -1,8 +1,10 @@
 mod poller;
 mod providers;
+mod taskbar;
 
 use std::sync::Arc;
 
+use taskbar::{flyout_rect, Rect};
 use tauri::{Manager, PhysicalPosition, WindowEvent};
 
 /// Show the flyout above the widget (or hide it if already visible).
@@ -13,12 +15,19 @@ fn toggle_flyout(app: tauri::AppHandle) -> Result<(), String> {
         return flyout.hide().map_err(|e| e.to_string());
     }
     if let Some(widget) = app.get_webview_window("widget") {
-        let wp = widget.outer_position().map_err(|e| e.to_string())?;
-        let ws = widget.outer_size().map_err(|e| e.to_string())?;
-        let fs = flyout.outer_size().map_err(|e| e.to_string())?;
-        let x = wp.x + ws.width as i32 - fs.width as i32;
-        let y = wp.y - fs.height as i32 - 8;
-        flyout.set_position(PhysicalPosition::new(x, y.max(0))).map_err(|e| e.to_string())?;
+        let p = widget.outer_position().map_err(|e| e.to_string())?;
+        let s = widget.outer_size().map_err(|e| e.to_string())?;
+        let f = flyout.outer_size().map_err(|e| e.to_string())?;
+        let wr = Rect { left: p.x, top: p.y, right: p.x + s.width as i32, bottom: p.y + s.height as i32 };
+        let work = match widget.current_monitor().map_err(|e| e.to_string())? {
+            Some(m) => {
+                let a = m.work_area();
+                Rect { left: a.position.x, top: a.position.y, right: a.position.x + a.size.width as i32, bottom: a.position.y + a.size.height as i32 }
+            }
+            None => wr,
+        };
+        let r = flyout_rect(wr, work, (f.width as i32, f.height as i32));
+        flyout.set_position(PhysicalPosition::new(r.left, r.top)).map_err(|e| e.to_string())?;
     }
     flyout.show().map_err(|e| e.to_string())?;
     flyout.set_focus().map_err(|e| e.to_string())
@@ -39,6 +48,7 @@ pub fn run() {
         })
         .setup(move |app| {
             poller::spawn(app.handle().clone(), store.clone());
+            taskbar::start(app.handle().clone());
             Ok(())
         })
         .run(tauri::generate_context!())
