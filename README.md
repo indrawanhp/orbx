@@ -42,3 +42,7 @@ Needs Node, Rust (MSVC toolchain) and Visual Studio Build Tools (C++).
 - [ ] Windows 11 risk: if `TrayNotifyWnd` is unreliable, the widget falls back to 300 px from the taskbar's right end.
 
 Design and plan: `docs/superpowers/`.
+
+## Credits
+
+Provider logos (Claude, Codex, Kiro) are from [LobeHub lobe-icons](https://github.com/lobehub/lobe-icons) (MIT, see `design/logo/providers/LICENSE-lobe-icons.txt`). The logos themselves are trademarks of their owners and are used here only to identify each provider.
