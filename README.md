@@ -2,11 +2,12 @@
 
 **One Orbit. Every Intelligence.**
 
-A small widget that sits on the normal Windows 10/11 taskbar, next to the notification area, and shows how much of your AI usage you have left. Claude first; Kiro and Codex are planned.
+A tray icon that shows how much of your AI usage you have left (the icon itself shows the percent). Claude first; Kiro and Codex are planned.
 
-- Click the widget for a flyout: every tier (Session / Weekly / Opus), reset time, burn-rate projection, Refresh.
+- Click the tray icon for a liquid-glass flyout: every tier (Session / Weekly / Opus), reset time, burn-rate projection, Refresh.
 - Native notification at 80% and 95% of a window.
-- The Windows taskbar keeps running as usual. ORBX never replaces it or reserves space.
+- Optional: right-click the tray icon > "Show / hide taskbar widget" docks a small widget next to the tray. Off by default, because Windows 11 raises the taskbar above ordinary windows when it is clicked and can cover the widget.
+- Tip: drag the ORBX icon out of the tray overflow (^) onto the taskbar so it is always visible.
 
 ## Requirements
 
