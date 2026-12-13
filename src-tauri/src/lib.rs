@@ -13,12 +13,9 @@ use tauri::{Manager, WindowEvent};
 pub fn run() {
     let store = Arc::new(poller::Store::new(vec![Arc::new(providers::claude::ClaudeProvider::new())]));
     tauri::Builder::default()
-        // A second launch just focuses the first instead of creating a second widget and poller.
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            if let Some(w) = app.get_webview_window("widget") {
-                let _ = w.show();
-            }
-        }))
+        // A second launch is ignored: the tray icon is already there, and showing the widget here
+        // would pop it up undocked in the middle of the screen when the taskbar widget is off.
+        .plugin(tauri_plugin_single_instance::init(|_app, _args, _cwd| {}))
         .plugin(tauri_plugin_notification::init())
         .manage(store.clone())
         .manage(flyout::FlyoutState::default())
