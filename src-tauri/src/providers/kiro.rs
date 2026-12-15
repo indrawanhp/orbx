@@ -1,9 +1,12 @@
 //! Kiro provider: the Kiro IDE's sign-in token (read-only) -> monthly credit usage.
 //! `GetUsageLimits` is a private endpoint; every parser here tolerates missing or odd fields.
 
+use std::path::{Path, PathBuf};
+
+use async_trait::async_trait;
 use serde_json::Value;
 
-use super::UsageTier;
+use super::{Provider, ProviderError, Snapshot, UsageTier};
 
 const WINDOW_SECS: i64 = 30 * 86_400;
 
@@ -80,6 +83,24 @@ pub fn read_token(file: &Value, now: chrono::DateTime<chrono::Utc>) -> Result<To
     Ok(Token { access: access.into(), external_idp })
 }
 
+/// Token files in `~/.aws/sso/cache`, in order. The first is verified (enterprise login); the second is the
+/// expected Builder ID / social name and is unverified: a wrong guess only means "signed out".
+const TOKEN_FILES: [&str; 2] = ["kiro-auth-token-code.json", "kiro-auth-token.json"];
+const EXPIRED_MSG: &str = "Kiro sign-in expired - open Kiro to refresh it";
+
+/// First valid token among the candidate files. No file -> `SignedOut`; files but none usable -> expired hint.
+pub fn load_token(dir: &Path, now: chrono::DateTime<chrono::Utc>) -> Result<Token, ProviderError> {
+    let mut found = false;
+    for name in TOKEN_FILES {
+        let Ok(text) = std::fs::read_to_string(dir.join(name)) else { continue };
+        found = true;
+        if let Some(t) = serde_json::from_str::<Value>(&text).ok().and_then(|v| read_token(&v, now).ok()) {
+            return Ok(t);
+        }
+    }
+    Err(if found { ProviderError::Network(EXPIRED_MSG.into()) } else { ProviderError::SignedOut })
+}
+
 /// The profile ARN from an `enterprise-management/*/entry.json`, only if it looks like a CodeWhisperer ARN.
 pub fn profile_arn(entry: &Value) -> Option<String> {
     entry.get("profileArn").and_then(|v| v.as_str()).filter(|s| s.starts_with("arn:aws:codewhisperer:")).map(String::from)
@@ -118,6 +139,74 @@ pub fn usage_url(host_override: Option<&str>, arn: Option<&str>) -> String {
         url.push_str(&percent_encode(a));
     }
     url
+}
+
+/// Newest `entry.json` under `~/.kiro/enterprise-management/*/` that carries a profile ARN.
+fn find_profile_arn(home: &Path) -> Option<String> {
+    std::fs::read_dir(home.join(".kiro").join("enterprise-management"))
+        .ok()?
+        .filter_map(|e| {
+            let path = e.ok()?.path().join("entry.json");
+            let modified = std::fs::metadata(&path).ok()?.modified().ok()?;
+            let arn = profile_arn(&serde_json::from_str(&std::fs::read_to_string(&path).ok()?).ok()?)?;
+            Some((modified, arn))
+        })
+        .max_by_key(|(modified, _)| *modified)
+        .map(|(_, arn)| arn)
+}
+
+pub struct KiroProvider {
+    client: reqwest::Client,
+    home: Option<PathBuf>,
+    host_override: Option<String>,
+}
+
+impl KiroProvider {
+    pub fn new() -> Self {
+        Self {
+            client: reqwest::Client::builder().timeout(std::time::Duration::from_secs(20)).build().expect("http client"),
+            home: std::env::var_os("USERPROFILE").map(PathBuf::from),
+            host_override: std::env::var("ORBX_KIRO_HOST").ok().filter(|h| !h.is_empty()),
+        }
+    }
+}
+
+impl Default for KiroProvider {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+#[async_trait]
+impl Provider for KiroProvider {
+    fn id(&self) -> &'static str {
+        "kiro"
+    }
+
+    async fn fetch(&self) -> Result<Snapshot, ProviderError> {
+        let home = self.home.as_ref().ok_or(ProviderError::SignedOut)?;
+        let token = load_token(&home.join(".aws").join("sso").join("cache"), chrono::Utc::now())?;
+        let url = usage_url(self.host_override.as_deref(), find_profile_arn(home).as_deref());
+        let mut req = self.client.get(url).bearer_auth(&token.access);
+        if token.external_idp {
+            req = req.header("TokenType", "EXTERNAL_IDP");
+        }
+        let resp = req.send().await.map_err(|e| ProviderError::Network(e.to_string()))?;
+        let code = resp.status().as_u16();
+        match code {
+            200..=299 => {}
+            429 => return Err(ProviderError::RateLimited),
+            // Kiro rejected the token (expired early / revoked): its IDE will refresh it, so this is never "signed out".
+            401 | 403 => return Err(ProviderError::Network(EXPIRED_MSG.into())),
+            _ => return Err(ProviderError::Network(format!("HTTP {code}"))),
+        }
+        let body: Value = resp.json().await.map_err(|e| ProviderError::Parse(e.to_string()))?;
+        let tiers = parse_usage(&body);
+        if tiers.is_empty() {
+            return Err(ProviderError::Parse("no credit usage in response".into()));
+        }
+        Ok(Snapshot { tiers, plan: plan(&body) })
+    }
 }
 
 #[cfg(test)]
@@ -244,6 +333,42 @@ mod tests {
         assert_eq!(usage_url(None, None), "https://q.us-east-1.amazonaws.com/getUsageLimits?origin=AI_EDITOR&resourceType=AGENTIC_REQUEST");
         assert!(usage_url(None, Some("arn:aws:codewhisperer:eu-central-1:1:profile/A")).starts_with("https://q.eu-central-1.amazonaws.com/"));
         assert!(usage_url(Some("proxy.example"), None).starts_with("https://proxy.example/getUsageLimits?"));
+    }
+
+    fn temp_dir(name: &str) -> std::path::PathBuf {
+        let d = std::env::temp_dir().join(format!("orbx-kiro-test-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        d
+    }
+
+    #[test]
+    fn no_token_file_is_signed_out() {
+        let d = temp_dir("none");
+        assert_eq!(load_token(&d, at("2026-12-15T03:00:00Z")).unwrap_err(), ProviderError::SignedOut);
+        assert_eq!(load_token(&d.join("missing"), at("2026-12-15T03:00:00Z")).unwrap_err(), ProviderError::SignedOut);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn expired_token_file_asks_to_open_kiro() {
+        let d = temp_dir("expired");
+        std::fs::write(d.join("kiro-auth-token-code.json"), token_file("external_idp").to_string()).unwrap();
+        assert_eq!(
+            load_token(&d, at("2026-12-15T05:00:00Z")).unwrap_err(),
+            ProviderError::Network("Kiro sign-in expired - open Kiro to refresh it".into())
+        );
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn valid_token_file_loads_and_first_valid_candidate_wins() {
+        let d = temp_dir("valid");
+        std::fs::write(d.join("kiro-auth-token-code.json"), "{ not json").unwrap();
+        std::fs::write(d.join("kiro-auth-token.json"), token_file("social").to_string()).unwrap();
+        let t = load_token(&d, at("2026-12-15T03:00:00Z")).unwrap();
+        assert_eq!(t, Token { access: "A".into(), external_idp: false });
+        let _ = std::fs::remove_dir_all(&d);
     }
 
     #[test]

@@ -22,6 +22,15 @@ pub struct Snapshot {
     pub plan: Option<String>,
 }
 
+/// What to sign in to, for the "Sign in to ..." message of a signed-out provider.
+pub fn sign_in_hint(provider: &str) -> &'static str {
+    match provider {
+        "claude" => "Claude Code",
+        "kiro" => "Kiro",
+        _ => "your account",
+    }
+}
+
 #[derive(thiserror::Error, Debug, PartialEq, Clone)]
 pub enum ProviderError {
     #[error("not signed in")]

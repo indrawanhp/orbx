@@ -11,7 +11,7 @@ use tauri::{Manager, WindowEvent};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let store = Arc::new(poller::Store::new(vec![Arc::new(providers::claude::ClaudeProvider::new())]));
+    let store = Arc::new(poller::Store::new(vec![Arc::new(providers::claude::ClaudeProvider::new()), Arc::new(providers::kiro::KiroProvider::new())]));
     tauri::Builder::default()
         // A second launch is ignored: the tray icon is already there, and showing the widget here
         // would pop it up undocked in the middle of the screen when the taskbar widget is off.

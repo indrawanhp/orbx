@@ -41,7 +41,7 @@ pub fn merge(provider: &str, prev: Option<&ProviderUsage>, result: Result<Snapsh
     let base = |status, message: Option<String>| ProviderUsage { provider: provider.into(), status, tiers: vec![], plan: None, fetched_at: None, message };
     match result {
         Ok(s) => ProviderUsage { tiers: s.tiers, plan: s.plan, fetched_at: Some(now_iso.into()), ..base(Status::Ok, None) },
-        Err(ProviderError::SignedOut) => base(Status::SignedOut, Some("Sign in to Claude Code".into())),
+        Err(ProviderError::SignedOut) => base(Status::SignedOut, Some(format!("Sign in to {}", crate::providers::sign_in_hint(provider)))),
         Err(e) => {
             let message = Some(match &e {
                 ProviderError::RateLimited => "Rate limited, will retry later".to_string(),
@@ -189,6 +189,13 @@ mod tests {
         let u = merge("claude", Some(&prev), Err(ProviderError::SignedOut), NOW);
         assert_eq!(u.status, Status::SignedOut);
         assert!(u.tiers.is_empty());
+    }
+
+    #[test]
+    fn merge_signed_out_names_the_provider() {
+        let msg = |p| merge(p, None, Err(ProviderError::SignedOut), NOW).message;
+        assert_eq!(msg("kiro").as_deref(), Some("Sign in to Kiro"));
+        assert_eq!(msg("claude").as_deref(), Some("Sign in to Claude Code"));
     }
 
     #[test]

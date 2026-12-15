@@ -23,7 +23,7 @@ pub fn tray_tooltip(list: &[ProviderUsage]) -> String {
         .map(|u| {
             let name = title_case(&u.provider);
             if u.status == Status::SignedOut {
-                return format!("{name}: sign in to Claude Code");
+                return format!("{name}: sign in to {}", crate::providers::sign_in_hint(&u.provider));
             }
             if u.tiers.is_empty() {
                 return format!("{name}: no data");
@@ -153,6 +153,13 @@ mod tests {
     }
     fn usage(status: Status, tiers: Vec<UsageTier>) -> ProviderUsage {
         ProviderUsage { provider: "claude".into(), status, tiers, plan: None, fetched_at: None, message: None }
+    }
+
+    #[test]
+    fn tooltip_signed_out_names_the_provider() {
+        let mut u = usage(Status::SignedOut, vec![]);
+        u.provider = "kiro".into();
+        assert_eq!(tray_tooltip(&[u]), "Kiro: sign in to Kiro");
     }
 
     #[test]
