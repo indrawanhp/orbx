@@ -191,7 +191,7 @@ impl Provider for KiroProvider {
         if token.external_idp {
             req = req.header("TokenType", "EXTERNAL_IDP");
         }
-        let resp = req.send().await.map_err(|e| ProviderError::Network(e.to_string()))?;
+        let resp = req.send().await.map_err(|e| ProviderError::Network(e.without_url().to_string()))?;
         let code = resp.status().as_u16();
         match code {
             200..=299 => {}
@@ -389,5 +389,29 @@ mod live {
         let s = KiroProvider::new().fetch().await.expect("fetch");
         println!("plan={:?} tiers={:?}", s.plan, s.tiers);
         assert_eq!(s.tiers.len(), 1);
+    }
+}
+
+#[cfg(test)]
+mod leak {
+    use super::*;
+
+    #[tokio::test]
+    async fn network_error_message_does_not_expose_the_profile_arn() {
+        let home = std::env::temp_dir().join(format!("orbx-kiro-leak-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&home);
+        let cache = home.join(".aws").join("sso").join("cache");
+        let entry = home.join(".kiro").join("enterprise-management").join("x");
+        std::fs::create_dir_all(&cache).unwrap();
+        std::fs::create_dir_all(&entry).unwrap();
+        std::fs::write(cache.join("kiro-auth-token-code.json"), r#"{"accessToken":"A","expiresAt":"2099-01-01T00:00:00Z","authMethod":"external_idp"}"#).unwrap();
+        std::fs::write(entry.join("entry.json"), r#"{"profileArn":"arn:aws:codewhisperer:us-east-1:123456789012:profile/ABC"}"#).unwrap();
+        let mut p = KiroProvider::new();
+        p.home = Some(home.clone());
+        p.host_override = Some("127.0.0.1:1".into()); // nothing listens there: connection refused
+        let err = p.fetch().await.unwrap_err();
+        let _ = std::fs::remove_dir_all(&home);
+        let ProviderError::Network(msg) = err else { panic!("expected a network error, got {err:?}") };
+        assert!(!msg.contains("123456789012") && !msg.contains("profileArn"), "leaked: {msg}");
     }
 }
