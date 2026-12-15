@@ -376,3 +376,18 @@ mod tests {
         assert!(usage_url(None, Some("arn:aws:codewhisperer:evil.com/x:1:profile/A")).starts_with("https://q.us-east-1.amazonaws.com/"));
     }
 }
+
+#[cfg(test)]
+mod live {
+    use super::*;
+
+    /// Manual check against the real endpoint with the local Kiro sign-in:
+    /// `cargo test --manifest-path src-tauri/Cargo.toml live_kiro -- --ignored --nocapture`
+    #[tokio::test]
+    #[ignore]
+    async fn live_kiro_fetch() {
+        let s = KiroProvider::new().fetch().await.expect("fetch");
+        println!("plan={:?} tiers={:?}", s.plan, s.tiers);
+        assert_eq!(s.tiers.len(), 1);
+    }
+}

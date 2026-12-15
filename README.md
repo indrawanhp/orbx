@@ -2,7 +2,7 @@
 
 **One Orbit. Every Intelligence.**
 
-A tray icon that shows how much of your AI usage you have left (the icon itself shows the percent). Claude first; Kiro and Codex are planned.
+A tray icon that shows how much of your AI usage you have left (the icon itself shows the percent). Claude and Kiro are supported; Codex is planned.
 
 - Click the tray icon for a liquid-glass flyout: every tier (Session / Weekly / Opus), reset time, burn-rate projection, Refresh.
 - Native notification at 80% and 95% of a window.
@@ -13,6 +13,7 @@ A tray icon that shows how much of your AI usage you have left (the icon itself 
 
 - Windows 10/11, WebView2 (preinstalled on Windows 11).
 - Claude Code signed in (`~/.claude/.credentials.json`). ORBX reads that file and refreshes the token when it expires; no API key needed.
+- Kiro IDE signed in (token in `~/.aws/sso/cache`). ORBX only reads it and never refreshes it, so if Kiro has been closed for over an hour the widget shows the last numbers as stale until you open Kiro. It uses Kiro's private usage endpoint (`GetUsageLimits` on `q.<region>.amazonaws.com`), which may change without notice; set `ORBX_KIRO_HOST` to use another host.
 
 **Caveat:** the usage endpoint (`api.anthropic.com/api/oauth/usage`) is unofficial and may change. If it fails, ORBX shows the last good numbers dimmed (stale) instead of crashing.
 
