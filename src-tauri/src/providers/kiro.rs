@@ -165,7 +165,7 @@ impl KiroProvider {
     pub fn new() -> Self {
         Self {
             client: reqwest::Client::builder().timeout(std::time::Duration::from_secs(20)).build().expect("http client"),
-            home: std::env::var_os("USERPROFILE").map(PathBuf::from),
+            home: super::home_dir(),
             host_override: std::env::var("ORBX_KIRO_HOST").ok().filter(|h| !h.is_empty()),
         }
     }

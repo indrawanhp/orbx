@@ -105,7 +105,7 @@ pub struct ClaudeProvider {
 
 impl ClaudeProvider {
     pub fn new() -> Self {
-        let creds_path = std::env::var_os("USERPROFILE").map(|h| PathBuf::from(h).join(".claude").join(".credentials.json"));
+        let creds_path = super::home_dir().map(|h| h.join(".claude").join(".credentials.json"));
         Self { client: reqwest::Client::builder().timeout(std::time::Duration::from_secs(20)).build().expect("http client"), creds_path }
     }
 

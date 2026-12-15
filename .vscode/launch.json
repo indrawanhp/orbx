@@ -1,0 +1,22 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "ORBX (Rust, MSVC debugger)",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/src-tauri/target/debug/orbx.exe",
+      "cwd": "${workspaceFolder}/src-tauri",
+      "preLaunchTask": "debug:prepare",
+      "console": "internalConsole"
+    },
+    {
+      "name": "ORBX (Rust, CodeLLDB)",
+      "type": "lldb",
+      "request": "launch",
+      "program": "${workspaceFolder}/src-tauri/target/debug/orbx.exe",
+      "cwd": "${workspaceFolder}/src-tauri",
+      "preLaunchTask": "debug:prepare"
+    }
+  ]
+}

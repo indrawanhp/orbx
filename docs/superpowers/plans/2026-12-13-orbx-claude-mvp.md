@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-13-orbx-design.md`
 
-**Reference source (MIT, read-only):** `D:\Mine\Code\Lucent` — `src-tauri/src/providers/api_poller.rs` (L141-210 Claude usage), `providers/accounts.rs` (L79-135 token validity/refresh), `src-tauri/src/system/appbar.rs` + `taskbar.rs`, `src/widgets/AiUsageWidgets.tsx` (pace/projection). Port ideas, do not copy dock/appbar code wholesale.
+**Reference source (MIT, read-only):** a local checkout of Lucent — `src-tauri/src/providers/api_poller.rs` (L141-210 Claude usage), `providers/accounts.rs` (L79-135 token validity/refresh), `src-tauri/src/system/appbar.rs` + `taskbar.rs`, `src/widgets/AiUsageWidgets.tsx` (pace/projection). Port ideas, do not copy dock/appbar code wholesale.
 
 ## Global Constraints
 
@@ -41,7 +41,7 @@
 **Interfaces:**
 - Produces: `npm test` (vitest, jsdom), `npm run build`, `npm run tauri dev`; `src/App.tsx` picks the view from `?window=widget|flyout`; two Tauri windows `widget` and `flyout` (both `decorations:false`, `transparent:true`, `alwaysOnTop:true`, `skipTaskbar:true`, `resizable:false`; `flyout` starts `visible:false`).
 
-- [ ] **Step 1:** In `D:\Mine\Code\ORBX` run `git init`, scaffold Vite React-TS manually (no template CLI prompts), add `@tauri-apps/api@2`, `@tauri-apps/cli@2`, `vitest`, `jsdom`, `@testing-library/react`.
+- [ ] **Step 1:** In the repo root run `git init`, scaffold Vite React-TS manually (no template CLI prompts), add `@tauri-apps/api@2`, `@tauri-apps/cli@2`, `vitest`, `jsdom`, `@testing-library/react`.
 - [ ] **Step 2:** Write failing test `src/App.test.tsx::renders widget view for ?window=widget` asserting text `ORBX` is in the document when `window.location.search` is `?window=widget`.
 - [ ] **Step 3:** Run `npm test` — expect FAIL; implement `App` routing; run again — expect PASS.
 - [ ] **Step 4:** Create the Tauri crate with the two windows above. Run `npm run build` and `cargo check --manifest-path src-tauri/Cargo.toml` — both exit 0.
