@@ -1,3 +1,4 @@
+import { formatPercent } from "../lib/format";
 import { alertLevel, worstTier } from "../lib/usage";
 import { ProviderIcon } from "./brand";
 import type { ProviderId, ProviderUsage } from "../types/usage";
@@ -14,7 +15,7 @@ function Chip({ u }: { u: ProviderUsage }) {
   let value: string, color = level === "ok" ? (VALUE_ACCENT[u.provider] ?? "#fff") : LEVEL_COLOR[level], label = worst?.label ?? "";
   if (u.status === "signed_out") ({ value, color, label } = { value: "Sign in", color: "#fff", label: SIGN_IN[u.provider] ?? "" });
   else if (!worst) ({ value, color, label } = { value: "!", color: "#EF4444", label: "No data" });
-  else value = `${Math.round(worst.percent)} %`;
+  else value = `${formatPercent(worst.percent)} %`;
   return (
     <span title={tip} data-level={level} data-dim={dim ? "true" : "false"} style={{ display: "inline-flex", alignItems: "center", gap: 8, opacity: dim ? 0.5 : 1 }}>
       <ProviderIcon provider={u.provider as ProviderId} />

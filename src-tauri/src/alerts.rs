@@ -56,7 +56,7 @@ mod tests {
         ProviderUsage {
             provider: "claude".into(),
             status,
-            tiers: vec![UsageTier { id: "session".into(), label: "Session".into(), percent, resets_at: Some(resets_at.into()), window_seconds: Some(18_000) }],
+            tiers: vec![UsageTier { id: "session".into(), label: "Session".into(), percent, resets_at: Some(resets_at.into()), window_seconds: Some(18_000), detail: None }],
             plan: None,
             fetched_at: None,
             message: None,

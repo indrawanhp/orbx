@@ -7,6 +7,7 @@ export interface UsageTier {
   percent: number;
   resetsAt: string | null;
   windowSeconds: number | null;
+  detail?: string | null;
 }
 
 export interface ProviderUsage {

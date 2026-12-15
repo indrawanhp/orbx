@@ -1,7 +1,7 @@
 import { useState } from "react";
 import BurnChart from "./BurnChart";
 import { ACCENT, Logo, ProviderIcon, providerName } from "./brand";
-import { formatClock, formatResetIn, formatWeekdayShort } from "../lib/format";
+import { formatClock, formatPercent, formatResetIn, formatWeekdayShort } from "../lib/format";
 import { aheadOfPace, alertLevel, projection } from "../lib/usage";
 import type { ProviderUsage, UsageTier } from "../types/usage";
 
@@ -27,12 +27,13 @@ function Row({ t, now }: { t: UsageTier; now: number }) {
     <div className="tier">
       <div className="tier-top">
         <span>{t.label}</span>
-        <b>{`${Math.round(t.percent)}%`}</b>
+        <b>{`${formatPercent(t.percent)}%`}</b>
       </div>
       <div className="track">
         <div className="fill" style={{ width: `${Math.min(100, t.percent)}%`, background: bg }} />
       </div>
       <div className="tier-note">
+        {t.detail && <span>{t.detail}</span>}
         {reset && <span>{reset}</span>}
         {aheadOfPace(t, now) && <span className="warn">ahead of pace</span>}
         {p?.outAt && <span className="crit">{`Runs out ~${formatClock(p.outAt)} before reset`}</span>}

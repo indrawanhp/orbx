@@ -14,6 +14,8 @@ pub struct UsageTier {
     pub percent: f64,
     pub resets_at: Option<String>,
     pub window_seconds: Option<i64>,
+    /// Optional extra line for the flyout, e.g. "3.6 / 2000 credits".
+    pub detail: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq)]

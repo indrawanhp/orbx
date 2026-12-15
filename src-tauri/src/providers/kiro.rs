@@ -23,6 +23,12 @@ fn first_num(entry: &Value, keys: [&str; 2]) -> Option<f64> {
     keys.iter().find_map(|k| entry.get(*k).and_then(num))
 }
 
+/// Up to two decimals, trailing zeros dropped (3.60 -> 3.6, 3.00 -> 3).
+fn fmt_num(x: f64) -> String {
+    let s = format!("{x:.2}");
+    s.trim_end_matches('0').trim_end_matches('.').to_string()
+}
+
 /// One "Credits" tier from the `CREDIT` entry. Empty when the entry or a positive limit is missing.
 pub fn parse_usage(v: &Value) -> Vec<UsageTier> {
     let Some(entry) = v
@@ -46,6 +52,7 @@ pub fn parse_usage(v: &Value) -> Vec<UsageTier> {
         percent: (used / limit * 100.0).clamp(0.0, 100.0),
         resets_at,
         window_seconds: Some(WINDOW_SECS),
+        detail: Some(format!("{} / {} credits", fmt_num(used), fmt_num(limit))),
     }]
 }
 
@@ -231,6 +238,16 @@ mod tests {
         assert!((t[0].percent - 0.18).abs() < 1e-9);
         assert_eq!(t[0].window_seconds, Some(2_592_000));
         assert_eq!(t[0].resets_at.as_deref(), Some("2027-01-01T00:00:00+00:00"));
+        assert_eq!(t[0].detail.as_deref(), Some("3.6 / 2000 credits"));
+    }
+
+    #[test]
+    fn detail_shows_used_and_limit_without_float_noise() {
+        let d = |used: f64, limit: f64| parse_usage(&with_entry(json!({ "resourceType": "CREDIT", "currentUsageWithPrecision": used, "usageLimitWithPrecision": limit })))[0].detail.clone();
+        assert_eq!(d(12.25, 50.0).as_deref(), Some("12.25 / 50 credits"));
+        assert_eq!(d(3.0, 2000.0).as_deref(), Some("3 / 2000 credits"));
+        assert_eq!(d(0.1 + 0.2, 1000.0).as_deref(), Some("0.3 / 1000 credits"));
+        assert_eq!(d(2500.0, 2000.0).as_deref(), Some("2500 / 2000 credits")); // over the limit: real numbers, percent is clamped
     }
 
     #[test]

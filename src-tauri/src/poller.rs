@@ -151,7 +151,7 @@ mod tests {
 
     fn snap(p: f64) -> Snapshot {
         Snapshot {
-            tiers: vec![UsageTier { id: "session".into(), label: "Session".into(), percent: p, resets_at: None, window_seconds: None }],
+            tiers: vec![UsageTier { id: "session".into(), label: "Session".into(), percent: p, resets_at: None, window_seconds: None, detail: None }],
             plan: Some("max".into()),
         }
     }

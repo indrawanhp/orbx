@@ -37,7 +37,7 @@ pub fn parse_usage(v: &Value) -> Vec<UsageTier> {
             let t = v.get(*key)?.as_object()?;
             let percent = num(t.get("utilization")?)?.clamp(0.0, 100.0);
             let resets_at = t.get("resets_at").and_then(|r| r.as_str()).map(String::from);
-            Some(UsageTier { id: (*id).into(), label: (*label).into(), percent, resets_at, window_seconds: Some(*window) })
+            Some(UsageTier { id: (*id).into(), label: (*label).into(), percent, resets_at, window_seconds: Some(*window), detail: None })
         })
         .collect()
 }

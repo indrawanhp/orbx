@@ -15,3 +15,13 @@ export const formatClock = (ms: number) => {
 };
 
 export const formatWeekdayShort = (ms: number) => new Date(ms).toLocaleDateString("en-US", { weekday: "short" });
+
+/** Whole percent, but usage under 1% keeps one decimal ("0.2") and never rounds a non-zero value down to 0. */
+export function formatPercent(p: number): string {
+  if (p > 0 && p < 1) {
+    const r = Math.round(p * 10) / 10;
+    if (r === 0) return "<0.1";
+    return r >= 1 ? "1" : r.toFixed(1);
+  }
+  return String(Math.round(p));
+}

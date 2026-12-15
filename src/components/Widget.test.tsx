@@ -66,3 +66,8 @@ test("signed-out chip names the provider to sign in to", () => {
   rerender(<Widget usage={[claude({ status: "signed_out", tiers: [] })]} onOpen={() => {}} />);
   expect(screen.getByText("Claude Code")).toBeInTheDocument();
 });
+
+test("tiny usage shows a decimal instead of 0 %", () => {
+  render(<Widget usage={[claude({}, 0.18)]} onOpen={() => {}} />);
+  expect(screen.getByText("0.2 %")).toBeInTheDocument();
+});

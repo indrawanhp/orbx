@@ -149,7 +149,7 @@ mod tests {
     use crate::providers::UsageTier;
 
     fn tier(label: &str, p: f64) -> UsageTier {
-        UsageTier { id: label.to_lowercase(), label: label.into(), percent: p, resets_at: None, window_seconds: None }
+        UsageTier { id: label.to_lowercase(), label: label.into(), percent: p, resets_at: None, window_seconds: None, detail: None }
     }
     fn usage(status: Status, tiers: Vec<UsageTier>) -> ProviderUsage {
         ProviderUsage { provider: "claude".into(), status, tiers, plan: None, fetched_at: None, message: None }

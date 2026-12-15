@@ -69,3 +69,9 @@ test("a tier with a window shows the burn chart", () => {
   render(<Flyout usage={usage([tier()])} now={now} onRefresh={() => {}} />);
   expect(screen.getByTestId("burn-chart")).toBeInTheDocument();
 });
+
+test("shows a tier's detail text and a decimal percent for tiny usage", () => {
+  render(<Flyout usage={usage([tier({ id: "credits", label: "Credits", percent: 0.18, detail: "3.6 / 2000 credits" })], "KIRO PRO+")} now={now} onRefresh={() => {}} />);
+  expect(screen.getByText("3.6 / 2000 credits")).toBeInTheDocument();
+  expect(screen.getByText("0.2%")).toBeInTheDocument();
+});
