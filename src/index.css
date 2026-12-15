@@ -1,6 +1,6 @@
 :root {
   --bg: #0C0C12;
-  --panel: rgba(16, 14, 30, .66);
+  --panel: rgba(18, 16, 34, .94);
   --line: #2B2B38;
   --ink: #F4F4F8;
   --muted: #8A8AA0;
@@ -12,12 +12,13 @@ body { font-family: var(--mono); color: var(--ink); user-select: none; -webkit-f
 button { font-family: inherit; }
 button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* Liquid glass: translucent dark tint (legible on any wallpaper), bright rim, inner glow and a specular sheen. */
+/* Liquid glass: a near-opaque dark tint (the window is transparent, so CSS cannot blur what is behind it and a thin tint
+   lets other windows show through), plus a bright rim, inner glow and a specular sheen. */
 .panel, .glass {
   position: relative;
   overflow: hidden;
   background:
-    linear-gradient(135deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.05) 42%, rgba(255,255,255,.03) 62%, rgba(255,255,255,.14) 100%),
+    linear-gradient(135deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,.02) 42%, rgba(255,255,255,.01) 62%, rgba(255,255,255,.07) 100%),
     var(--panel);
   border: 1px solid rgba(255,255,255,.28);
   box-shadow:
@@ -30,7 +31,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 }
 .panel::before, .glass::before {
   content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(120% 70% at 18% -10%, rgba(255,255,255,.30), rgba(255,255,255,0) 55%);
+  background: radial-gradient(120% 70% at 18% -10%, rgba(255,255,255,.22), rgba(255,255,255,0) 55%);
 }
 .panel > *, .glass > * { position: relative; }
 
