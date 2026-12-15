@@ -1,0 +1,41 @@
+{
+  "daysUntilReset": 0,
+  "limits": [],
+  "nextDateReset": 1798761600,
+  "overageConfiguration": { "overageLimit": null, "overageStatus": "DISABLED" },
+  "subscriptionInfo": {
+    "overageCapability": "OVERAGE_CAPABLE",
+    "subscriptionManagementTarget": "MANAGE",
+    "subscriptionTitle": "KIRO PRO+",
+    "type": "Q_DEVELOPER_STANDALONE_PRO_PLUS",
+    "upgradeCapability": "UPGRADE_INCAPABLE"
+  },
+  "totalUsage": null,
+  "usageBreakdown": null,
+  "usageBreakdownList": [
+    {
+      "addOnMetadata": null,
+      "bonuses": [],
+      "currency": "USD",
+      "currentOverages": 0,
+      "currentOveragesWithPrecision": 0.0,
+      "currentUsage": 3,
+      "currentUsageWithPrecision": 3.6,
+      "dimensionType": null,
+      "displayName": "Credit",
+      "displayNamePlural": "Credits",
+      "freeTrialInfo": null,
+      "nextDateReset": 1798761600,
+      "overageCap": 10000,
+      "overageCapWithPrecision": 10000.0,
+      "overageCharges": 0.0,
+      "overageCredits": [],
+      "overageRate": 0.04,
+      "resourceType": "CREDIT",
+      "unit": "INVOCATIONS",
+      "usageLimit": 2000,
+      "usageLimitWithPrecision": 2000.0
+    }
+  ],
+  "userInfo": { "email": null, "userId": "redacted" }
+}

@@ -1,6 +1,7 @@
 //! Provider interface: each AI service turns its local sign-in into a `Snapshot` of usage tiers.
 
 pub mod claude;
+pub mod kiro;
 
 use async_trait::async_trait;
 use serde::Serialize;
