@@ -58,3 +58,11 @@ test("clicking the widget calls onOpen", () => {
   fireEvent.click(screen.getByRole("button"));
   expect(onOpen).toHaveBeenCalledTimes(1);
 });
+
+test("signed-out chip names the provider to sign in to", () => {
+  const { rerender } = render(<Widget usage={[claude({ provider: "kiro", status: "signed_out", tiers: [], message: "Sign in to Kiro" })]} onOpen={() => {}} />);
+  expect(screen.getByText("Sign in")).toBeInTheDocument();
+  expect(screen.getByText("Kiro")).toBeInTheDocument();
+  rerender(<Widget usage={[claude({ status: "signed_out", tiers: [] })]} onOpen={() => {}} />);
+  expect(screen.getByText("Claude Code")).toBeInTheDocument();
+});

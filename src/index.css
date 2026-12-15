@@ -23,6 +23,15 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .flyout-root { padding: 8px 12px 12px 8px; }
 .flyout-card { box-sizing: border-box; border-radius: 12px; padding: 16px 18px 14px; width: 320px; }
+.pager-page { animation: pager-in-right 150ms ease-out; }
+.pager-page.from-left { animation-name: pager-in-left; }
+@keyframes pager-in-right { from { opacity: 0; transform: translateX(24px); } }
+@keyframes pager-in-left { from { opacity: 0; transform: translateX(-24px); } }
+@media (prefers-reduced-motion: reduce) { .pager-page { animation: none; } }
+.pager-dots { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
+.pager-dot { background: none; border: 0; padding: 5px; border-radius: 999px; opacity: 0.4; cursor: pointer; line-height: 0; }
+.pager-dot:hover { opacity: 0.7; }
+.pager-dot[aria-current="true"] { opacity: 1; background: rgba(255, 255, 255, 0.08); }
 .flyout-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; letter-spacing: .18em; }
 .brand b { font-weight: 800; }
