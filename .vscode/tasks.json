@@ -7,8 +7,10 @@
       "command": "npm run dev",
       "isBackground": true,
       "problemMatcher": {
-        "pattern": { "regexp": "^$" },
-        "background": { "activeOnStart": true, "beginsPattern": "VITE", "endsPattern": "Local:" }
+        "owner": "vite",
+        "fileLocation": "relative",
+        "pattern": { "regexp": "^__vite_never_matches__ (.*):(\\d+):(\\d+) (.*)$", "file": 1, "line": 2, "column": 3, "message": 4 },
+        "background": { "activeOnStart": true, "beginsPattern": "VITE v", "endsPattern": "Local:" }
       }
     },
     {
